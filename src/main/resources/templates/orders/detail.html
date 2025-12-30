@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ - Система управления складом</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-brown: #8B4513;
+            --secondary-brown: #A0522D;
+            --light-brown: #D2691E;
+            --cream: #F5DEB3;
+            --dark-brown: #654321;
+            --wood: #DEB887;
+        }
+
+        body {
+            background-color: #f8f4f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%) !important;
+            box-shadow: 0 4px 12px rgba(101, 67, 33, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--cream) !important;
+        }
+
+        .nav-link {
+            color: var(--cream) !important;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.1);
+            background: white;
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-brown {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-brown:hover {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%);
+            color: white;
+        }
+
+        .btn-wood {
+            background: var(--wood);
+            color: var(--dark-brown);
+            border: 2px solid var(--light-brown);
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-wood:hover {
+            background: var(--light-brown);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-warehouse me-2"></i>Система управления складом
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link me-3" href="/inventory">
+                <i class="bi bi-box-seam me-1"></i>Товары
+            </a>
+            <a class="nav-link me-3" href="/catalog">
+                <i class="bi bi-tags me-1"></i>Каталог
+            </a>
+            <a class="nav-link me-3 active" href="/orders">
+                <i class="bi bi-receipt me-1"></i>Заказы
+            </a>
+            <a class="nav-link me-3" href="/shipments">
+                <i class="bi bi-truck me-1"></i>Отгрузки
+            </a>
+            <a class="nav-link me-3" href="/reports">
+                <i class="bi bi-clipboard-data me-1"></i>Отчеты
+            </a>
+            <a class="nav-link" href="/warehouses">
+                <i class="bi bi-building me-1"></i>Склады
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="order-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-receipt me-2"></i>
+                    <span th:text="${order.orderNumber} ?: order.id"></span>
+                </h1>
+                <p class="mb-0">
+                    <i class="bi bi-calendar me-2"></i>Создан:
+                    <span th:text="${order.createdAt != null ?
+                          #temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm') : 'Не указано'}">
+                    </span>
+                </p>
+                <p class="mb-0 mt-2">
+                    <i class="bi bi-cash-coin me-2"></i>Сумма заказа:
+                    <span th:text="${#numbers.formatDecimal(summary.total, 1, 2)}"></span>
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/orders/edit/{id}(id=${order.id})}" class="btn btn-wood">
+                    <i class="bi bi-pencil me-2"></i>Редактировать
+                </a>
+                <a th:href="@{/orders}" class="btn btn-outline-light">
+                    <i class="bi bi-arrow-left me-2"></i>К заказам
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-plus-circle me-2"></i>Добавить позицию
+        </div>
+        <div class="card-body">
+            <form th:action="@{/orders/{id}/items(id=${order.id})}" method="post" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="productId" class="form-label">Товар</label>
+                    <select class="form-select" id="productId" name="productId" required>
+                        <option value="">Выберите товар...</option>
+                        <option th:each="prod : ${products}"
+                                th:value="${prod.productId}"
+                                th:text="${prod.name}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="quantity" class="form-label">Количество</label>
+                    <input type="number" class="form-control" id="quantity" name="quantity" min="0" required>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-brown w-100">
+                        <i class="bi bi-plus-lg me-2"></i>Добавить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-list-check me-2"></i>Позиции заказа
+            <span class="badge bg-secondary ms-2" th:text="${summary.positionCount}"></span>
+        </div>
+        <div class="card-body">
+            <div th:if="${order.items.isEmpty()}" class="text-center py-4">
+                <i class="bi bi-receipt display-6 text-muted"></i>
+                <p class="text-muted mt-2">В заказе пока нет позиций</p>
+            </div>
+
+            <div th:unless="${order.items.isEmpty()}" class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th><i class="bi bi-tag me-2"></i>Товар</th>
+                        <th><i class="bi bi-currency-dollar me-2"></i>Цена</th>
+                        <th><i class="bi bi-123 me-2"></i>Количество</th>
+                        <th><i class="bi bi-gear me-2"></i>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${order.items}">
+                        <td>
+                            <a th:if="${item.product != null}"
+                               th:href="@{/catalog/{id}(id=${item.product.productId})}"
+                               th:text="${item.product.name}">
+                            </a>
+                            <span th:if="${item.product == null}">Нет товара</span>
+                        </td>
+                        <td th:text="${item.product != null && item.product.unitPrice != null ?
+                                      #numbers.formatDecimal(item.product.unitPrice, 1, 2) : '0'}"></td>
+                        <td th:text="${item.quantity} ?: 0"></td>
+                        <td>
+                            <a th:href="@{/orders/{orderId}/items/{itemId}/delete(orderId=${order.id}, itemId=${item.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Удалить позицию?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

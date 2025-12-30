@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчеты - Система управления складом</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-brown: #8B4513;
+            --secondary-brown: #A0522D;
+            --light-brown: #D2691E;
+            --cream: #F5DEB3;
+            --dark-brown: #654321;
+            --wood: #DEB887;
+        }
+
+        body {
+            background-color: #f8f4f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%) !important;
+            box-shadow: 0 4px 12px rgba(101, 67, 33, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--cream) !important;
+        }
+
+        .nav-link {
+            color: var(--cream) !important;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        h1, h2 {
+            color: var(--dark-brown);
+            font-weight: 600;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.1);
+            background: white;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            border: none;
+            font-weight: 600;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+        }
+
+        .table th {
+            border: none;
+            font-weight: 600;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: var(--cream);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-warehouse me-2"></i>Система управления складом
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link me-3" href="/inventory">
+                <i class="bi bi-box-seam me-1"></i>Товары
+            </a>
+            <a class="nav-link me-3" href="/catalog">
+                <i class="bi bi-tags me-1"></i>Каталог
+            </a>
+            <a class="nav-link me-3" href="/orders">
+                <i class="bi bi-receipt me-1"></i>Заказы
+            </a>
+            <a class="nav-link me-3" href="/shipments">
+                <i class="bi bi-truck me-1"></i>Отгрузки
+            </a>
+            <a class="nav-link me-3 active" href="/reports">
+                <i class="bi bi-clipboard-data me-1"></i>Отчеты
+            </a>
+            <a class="nav-link" href="/warehouses">
+                <i class="bi bi-building me-1"></i>Склады
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-clipboard-data me-2"></i>Отчеты</h1>
+    </div>
+    <p class="text-muted mb-4">Показано до <span th:text="${reportLimit}"></span> записей в каждом разделе.</p>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-graph-up me-2"></i>Склады с наибольшими запасами
+                </div>
+                <div class="card-body">
+                    <div th:if="${topWarehouses.isEmpty()}" class="text-center py-4">
+                        <i class="bi bi-building display-6 text-muted"></i>
+                        <p class="text-muted mt-2">Нет данных по складам</p>
+                    </div>
+                    <div th:unless="${topWarehouses.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th><i class="bi bi-geo-alt me-2"></i>Склад</th>
+                                <th><i class="bi bi-box-seam me-2"></i>Запас (шт.)</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="warehouse : ${topWarehouses}">
+                                <td th:text="${warehouse.location}"></td>
+                                <td th:text="${warehouse.currentStockLevel}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-graph-down me-2"></i>Товары с наименьшими остатками
+                </div>
+                <div class="card-body">
+                    <div th:if="${lowStockProducts.isEmpty()}" class="text-center py-4">
+                        <i class="bi bi-tags display-6 text-muted"></i>
+                        <p class="text-muted mt-2">Нет данных по товарам</p>
+                    </div>
+                    <div th:unless="${lowStockProducts.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th><i class="bi bi-tag me-2"></i>Товар</th>
+                                <th><i class="bi bi-collection me-2"></i>Категория</th>
+                                <th><i class="bi bi-123 me-2"></i>Остаток</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="product : ${lowStockProducts}">
+                                <td th:text="${product.name}"></td>
+                                <td th:text="${product.category} ?: 'Не указано'"></td>
+                                <td th:text="${product.stockQuantity} ?: 0"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-graph-up me-2"></i>Средний остаток за последний квартал
+                </div>
+                <div class="card-body">
+                    <div th:if="${averageStockByProduct.isEmpty()}" class="text-center py-4">
+                        <i class="bi bi-activity display-6 text-muted"></i>
+                        <p class="text-muted mt-2">Нет данных по остаткам</p>
+                    </div>
+                    <div th:unless="${averageStockByProduct.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th><i class="bi bi-tag me-2"></i>Товар</th>
+                                <th><i class="bi bi-123 me-2"></i>Средний остаток</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${averageStockByProduct}">
+                                <td>
+                                    <a th:href="@{/catalog/{id}(id=${item.productId})}"
+                                       th:text="${item.productName}">
+                                    </a>
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(item.averageQuantity, 1, 2)}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-receipt me-2"></i>Заказы с наибольшей суммой
+                </div>
+                <div class="card-body">
+                    <div th:if="${topOrders.isEmpty()}" class="text-center py-4">
+                        <i class="bi bi-receipt display-6 text-muted"></i>
+                        <p class="text-muted mt-2">Нет данных по заказам</p>
+                    </div>
+                    <div th:unless="${topOrders.isEmpty()}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th><i class="bi bi-hash me-2"></i>Номер заказа</th>
+                                <th><i class="bi bi-calendar me-2"></i>Дата</th>
+                                <th><i class="bi bi-cash-coin me-2"></i>Сумма</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="order : ${topOrders}">
+                                <td>
+                                    <a th:href="@{/orders/{id}(id=${order.id})}"
+                                       th:text="${order.orderNumber} ?: order.id">
+                                    </a>
+                                </td>
+                                <td th:text="${order.createdAt != null ?
+                                              #temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm') : 'Не указано'}">
+                                </td>
+                                <td th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог товаров</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-brown: #8B4513;
+            --secondary-brown: #A0522D;
+            --light-brown: #D2691E;
+            --cream: #F5DEB3;
+            --dark-brown: #654321;
+            --wood: #DEB887;
+        }
+
+        body {
+            background-color: #f8f4f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%) !important;
+            box-shadow: 0 4px 12px rgba(101, 67, 33, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--cream) !important;
+        }
+
+        .nav-link {
+            color: var(--cream) !important;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+        }
+
+        h1 {
+            color: var(--dark-brown);
+            font-weight: 600;
+        }
+
+        .btn-brown {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-brown:hover {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%);
+            color: white;
+        }
+
+        .btn-wood {
+            background: var(--wood);
+            color: var(--dark-brown);
+            border: 2px solid var(--light-brown);
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-wood:hover {
+            background: var(--light-brown);
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.1);
+            background: white;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+        }
+
+        .table th {
+            border: none;
+            font-weight: 600;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: var(--cream);
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 3px 10px rgba(139, 69, 19, 0.1);
+            border: 1px solid var(--wood);
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-warehouse me-2"></i>Система управления складом
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link me-3" href="/inventory">
+                <i class="bi bi-box-seam me-1"></i>Товары
+            </a>
+            <a class="nav-link active me-3" href="/catalog">
+                <i class="bi bi-tags me-1"></i>Каталог
+            </a>
+            <a class="nav-link me-3" href="/orders">
+                <i class="bi bi-receipt me-1"></i>Заказы
+            </a>
+            <a class="nav-link me-3" href="/shipments">
+                <i class="bi bi-truck me-1"></i>Отгрузки
+            </a>
+            <a class="nav-link me-3" href="/reports">
+                <i class="bi bi-clipboard-data me-1"></i>Отчеты
+            </a>
+            <a class="nav-link" href="/warehouses">
+                <i class="bi bi-building me-1"></i>Склады
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-tags me-2"></i>Каталог товаров</h1>
+        <a href="/catalog/new" class="btn btn-brown">
+            <i class="bi bi-plus-circle me-2"></i>Добавить товар
+        </a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="search-box">
+        <form th:action="@{/catalog/search}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="searchName" class="form-label">
+                    <i class="bi bi-search me-2"></i>Поиск по названию
+                </label>
+                <input type="text" class="form-control" id="searchName"
+                       name="name" th:value="${searchTerm ?: ''}"
+                       placeholder="Введите название товара...">
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-brown flex-grow-1">
+                        <i class="bi bi-search me-2"></i>Поиск
+                    </button>
+                    <a th:href="@{/catalog}" class="btn btn-wood" th:if="${searchTerm}">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-tags me-2"></i>Список товаров
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th><i class="bi bi-tag me-2"></i>Название</th>
+                        <th><i class="bi bi-collection me-2"></i>Категория</th>
+                        <th><i class="bi bi-currency-ruble me-2"></i>Цена за единицу</th>
+                        <th><i class="bi bi-123 me-2"></i>Остаток</th>
+                        <th><i class="bi bi-flag me-2"></i>Статус</th>
+                        <th><i class="bi bi-gear me-2"></i>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="product : ${products}">
+                        <td>
+                            <a th:href="@{/catalog/{id}(id=${product.productId})}"
+                               th:text="${product.name}">
+                            </a>
+                        </td>
+                        <td th:text="${product.category} ?: 'Не указано'"></td>
+                        <td th:text="${product.unitPrice != null ? #numbers.formatDecimal(product.unitPrice, 1, 2) : 'Не указано'}"></td>
+                        <td th:text="${product.stockQuantity} ?: 0"></td>
+                        <td>
+                            <span th:text="${product.status == null} ? 'Нет данных' :
+                                  (${product.status.name() == 'AVAILABLE'} ? 'В наличии' :
+                                  (${product.status.name() == 'OUT_OF_STOCK'} ? 'Нет в наличии' : 'Снят с продажи'))"
+                                  th:class="${product.status == null} ? 'badge bg-secondary' :
+                                            (${product.status.name() == 'AVAILABLE'} ? 'badge bg-success' :
+                                            (${product.status.name() == 'OUT_OF_STOCK'} ? 'badge bg-warning text-dark' : 'badge bg-danger'))">
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a th:href="@{/catalog/{id}(id=${product.productId})}"
+                                   class="btn btn-info btn-sm" title="Склады">
+                                    <i class="bi bi-building"></i>
+                                </a>
+                                <a th:href="@{/catalog/edit/{id}(id=${product.productId})}"
+                                   class="btn btn-wood btn-sm" title="Редактировать">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a th:href="@{/catalog/delete/{id}(id=${product.productId})}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Удалить этот товар?')"
+                                   title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${products.isEmpty() and #strings.isEmpty(searchTerm)}" class="text-center py-5">
+        <i class="bi bi-tags display-1 text-muted"></i>
+        <h4 class="mt-3">Товаров пока нет</h4>
+        <p class="text-muted">Создайте первый товар, чтобы вести учет на складе.</p>
+        <a href="/catalog/new" class="btn btn-brown mt-2">
+            <i class="bi bi-plus-circle me-2"></i>Добавить товар
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

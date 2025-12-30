@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система управления складом</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-brown: #8B4513;
+            --secondary-brown: #A0522D;
+            --light-brown: #D2691E;
+            --cream: #F5DEB3;
+            --dark-brown: #654321;
+            --wood: #DEB887;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--wood) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--dark-brown) 0%, var(--primary-brown) 100%) !important;
+            box-shadow: 0 4px 12px rgba(101, 67, 33, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--cream) !important;
+        }
+
+        .nav-link {
+            color: var(--cream) !important;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.2);
+            border: none;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .welcome-header {
+            background: linear-gradient(135deg, var(--primary-brown) 0%, var(--light-brown) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-cards {
+            padding: 2rem;
+        }
+
+        .feature-card {
+            display: block;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            color: var(--dark-brown);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.1);
+            border: none;
+            outline: none;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(139, 69, 19, 0.2);
+            background: linear-gradient(135deg, rgba(245, 222, 179, 0.3) 0%, white 100%);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-brown);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--primary-brown);
+        }
+
+        .feature-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .stats-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-brown);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--dark-brown);
+            font-weight: 500;
+        }
+
+        .welcome-text {
+            color: var(--dark-brown);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Убираем все возможные границы и обводки */
+        a:focus, a:active, a:hover {
+            outline: none !important;
+            text-decoration: none !important;
+            border: none !important;
+        }
+
+        /* Убираем стандартные стили браузера для ссылок */
+        .feature-card:focus {
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.1) !important;
+        }
+
+        .feature-card:active {
+            transform: translateY(-2px) !important;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-warehouse me-2"></i>
+            <span>Система управления складом</span>
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link me-3" href="/inventory">
+                <i class="bi bi-box-seam me-1"></i>Товары
+            </a>
+            <a class="nav-link me-3" href="/catalog">
+                <i class="bi bi-tags me-1"></i>Каталог
+            </a>
+            <a class="nav-link me-3" href="/orders">
+                <i class="bi bi-receipt me-1"></i>Заказы
+            </a>
+            <a class="nav-link me-3" href="/shipments">
+                <i class="bi bi-truck me-1"></i>Отгрузки
+            </a>
+            <a class="nav-link me-3" href="/reports">
+                <i class="bi bi-clipboard-data me-1"></i>Отчеты
+            </a>
+            <a class="nav-link" href="/warehouses">
+                <i class="bi bi-building me-1"></i>Склады
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="main-container">
+    <div class="welcome-card">
+        <div class="welcome-header">
+            <div class="welcome-title">
+                <i class="bi bi-warehouse me-2"></i>Система управления складом
+            </div>
+        </div>
+
+        <div class="feature-cards">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="h-100">
+                        <a href="/inventory" class="feature-card h-100 d-block">
+                            <div class="feature-icon">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                            <div class="feature-title">Управление товарами</div>
+                            <div class="feature-desc">
+                                Добавляйте товары, отслеживайте их количество и вносите изменения в базу товаров
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="h-100">
+                        <a href="/catalog" class="feature-card h-100 d-block">
+                            <div class="feature-icon">
+                                <i class="bi bi-tags"></i>
+                            </div>
+                            <div class="feature-title">Каталог товаров</div>
+                            <div class="feature-desc">
+                                Создавайте и управляйте товарами, ценами и статусами.
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="h-100">
+                        <a href="/warehouses" class="feature-card h-100 d-block">
+                            <div class="feature-icon">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <div class="feature-title">Управление складами</div>
+                            <div class="feature-desc">
+                                Создавайте и настраивайте склады, редактируйте их вместимость и расположение
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-container">
+        <div class="row">
+            <div class="col-md-4 stat-item">
+                <div class="stat-number" th:text="${warehouseCount ?: '0'}">0</div>
+                <div class="stat-label">
+                    <i class="bi bi-buildings me-2"></i>Складов в системе
+                </div>
+            </div>
+            <div class="col-md-4 stat-item">
+                <div class="stat-number" th:text="${inventoryCount ?: '0'}">0</div>
+                <div class="stat-label">
+                    <i class="bi bi-boxes me-2"></i>Товаров на складах
+                </div>
+            </div>
+            <div class="col-md-4 stat-item">
+                <div class="stat-number" th:text="${productCount ?: '0'}">0</div>
+                <div class="stat-label">
+                    <i class="bi bi-tags me-2"></i>Товаров в каталоге
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
